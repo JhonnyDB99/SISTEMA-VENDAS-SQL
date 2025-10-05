@@ -1,0 +1,86 @@
+-- SISTEMA VENDAS
+CREATE TABLE clientes (
+    id INTEGER PRIMARY KEY,
+    nome TEXT
+);
+
+CREATE TABLE vendas (
+    id INTEGER PRIMARY KEY,
+    cliente_id INTEGER,
+    produto TEXT,
+    valor REAL,
+    data_venda TEXT
+);
+
+-- INSERIR DADOS
+INSERT INTO clientes VALUES 
+(1, 'João Silva'),
+(2, 'Maria Santos'),
+(3, 'Pedro Oliveira');
+
+INSERT INTO vendas VALUES 
+(1, 1, 'Arroz 5kg', 22.90, '2024-01-15'),
+(2, 1, 'Feijão 1kg', 8.50, '2024-01-15'),
+(3, 2, 'Leite 1L', 4.75, '2024-01-16'),
+(4, 3, 'Arroz 5kg', 22.90, '2024-01-17'),
+(5, 2, 'Açúcar 1kg', 5.20, '2024-01-18');
+
+--CONSULTAS COM WHERE (FILTROS)
+
+-- 1. Vendas acima de R$ 10
+SELECT * FROM vendas 
+WHERE valor > 10;
+
+-- 2. Vendas do João
+SELECT * FROM vendas 
+WHERE cliente_id = 1;
+
+-- 3. Vendas de janeiro
+SELECT * FROM vendas 
+WHERE data_venda LIKE '2024-01%';
+
+-- CONSULTAS COM JOIN (RELACIONAMENTOS)
+
+-- 4. Vendas com nome do cliente
+SELECT 
+    c.nome as cliente,
+    v.produto,
+    v.valor,
+    v.data_venda
+FROM vendas v
+JOIN clientes c ON v.cliente_id = c.id;
+
+-- 5. Total gasto por cliente (JOIN + GROUP BY)
+SELECT 
+    c.nome,
+    SUM(v.valor) as total_gasto
+FROM clientes c
+JOIN vendas v ON c.id = v.cliente_id
+GROUP BY c.nome;
+
+--  CONSULTAS MISTAS (JOIN + WHERE)
+
+-- 6. Vendas do João com detalhes
+SELECT 
+    c.nome,
+    v.produto,
+    v.valor
+FROM vendas v
+JOIN clientes c ON v.cliente_id = c.id
+WHERE c.nome = 'João Silva';
+
+-- 7. Clientes que gastaram mais de R$ 20
+SELECT 
+    c.nome,
+    SUM(v.valor) as total
+FROM clientes c
+JOIN vendas v ON c.id = v.cliente_id
+GROUP BY c.nome
+HAVING SUM(v.valor) > 20;
+
+-- RESUMO COMPLETO
+SELECT 
+    COUNT(*) as total_vendas,
+    SUM(valor) as receita_total,
+    COUNT(DISTINCT cliente_id) as clientes_ativos
+FROM vendas;
